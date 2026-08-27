@@ -1,0 +1,43 @@
+// ==========================================================================
+// Color tokens (CSS custom properties) - 다크모드 런타임 전환용
+// ==========================================================================
+
+:root {
+  --color-bg: #f3f6fc;
+  --color-bg-gradient: linear-gradient(180deg, #eef2fb 0%, #e4ecfb 100%);
+  --color-card: #ffffff;
+  --color-card-soft: #f4f7fd;
+  --color-border: #e3e8f2;
+  --color-text: #1c2338;
+  --color-text-muted: #8891a8;
+  --color-accent: #6c8cff;
+  --color-accent-soft: #eaf0ff;
+  --color-comment-bg: linear-gradient(120deg, #fff6e0 0%, #e3edfd 100%);
+  --color-dust-good: #58c777;
+  --color-dust-good-bg: rgba(88, 199, 119, 0.16);
+  --color-dust-warn: #f5a623;
+  --color-dust-warn-bg: rgba(245, 166, 35, 0.16);
+  --color-track: #e6eaf3;
+  --shadow-card: 0 4px 20px rgba(30, 40, 70, 0.06), 0 1px 4px rgba(30, 40, 70, 0.04);
+  --shadow-float: 0 12px 32px rgba(30, 40, 70, 0.14);
+}
+
+[data-theme="dark"] {
+  --color-bg: #10162b;
+  --color-bg-gradient: linear-gradient(180deg, #10162b 0%, #161d38 100%);
+  --color-card: #1b2340;
+  --color-card-soft: #212b4c;
+  --color-border: #2a3358;
+  --color-text: #eef1fb;
+  --color-text-muted: #8d96b8;
+  --color-accent: #8ba6ff;
+  --color-accent-soft: #26305a;
+  --color-comment-bg: linear-gradient(120deg, #35304a 0%, #26325a 100%);
+  --color-dust-good: #5fd483;
+  --color-dust-good-bg: rgba(95, 212, 131, 0.18);
+  --color-dust-warn: #ffb84d;
+  --color-dust-warn-bg: rgba(255, 184, 77, 0.18);
+  --color-track: #2a3358;
+  --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.3), 0 1px 4px rgba(0, 0, 0, 0.2);
+  --shadow-float: 0 12px 32px rgba(0, 0, 0, 0.45);
+}

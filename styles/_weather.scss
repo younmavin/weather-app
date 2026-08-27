@@ -1,0 +1,697 @@
+@use "variables" as *;
+* {
+  box-sizing: border-box;
+}
+html {
+  -webkit-tap-highlight-color: transparent;
+}
+body {
+  background: var(--color-bg-gradient);
+  font-family: "NanumSquareNeo";
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--color-text);
+  min-height: 100vh;
+  min-height: 100dvh;
+  transition: background 0.3s, color 0.3s;
+}
+button {
+  font-family: inherit;
+  cursor: pointer;
+}
+#devtools-indicator {
+  display: none !important;
+}
+// ==========================================================================
+// App shell - 모바일 앱처럼 폰 프레임으로 중앙 배치
+// ==========================================================================
+.app {
+  width: 100%;
+  max-width: $app-max-width;
+  margin: 0 auto;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--color-bg-gradient);
+  box-shadow: var(--shadow-float);
+  padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px));
+  position: relative;
+  @media screen and (min-width: $app-max-width + 40px) {
+    margin-top: 24px;
+    margin-bottom: 24px;
+    min-height: calc(100dvh - 48px);
+    border-radius: $radius-lg;
+    overflow: hidden;
+  }
+}
+// ==========================================================================
+// Header
+// ==========================================================================
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 16px;
+  background: var(--color-bg);
+  border-bottom: 1px solid var(--color-border);
+  &__icon-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border: none;
+    background: none;
+    color: var(--color-text);
+    border-radius: 50%;
+    transition: background 0.15s;
+    &:hover {
+      background: var(--color-accent-soft);
+    }
+  }
+  &__location {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--color-text);
+    svg {
+      color: var(--color-accent);
+      flex-shrink: 0;
+    }
+    span {
+      max-width: 46vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+}
+// ==========================================================================
+// Bottom nav
+// ==========================================================================
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: $app-max-width;
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  background: var(--color-card);
+  border-top: 1px solid var(--color-border);
+  padding: 8px 4px calc(8px + env(safe-area-inset-bottom, 0px));
+  z-index: 25;
+  box-shadow: 0 -2px 12px rgba(20, 28, 55, 0.06);
+  &__btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    background: none;
+    border: none;
+    color: var(--color-text-muted);
+    padding: 6px 10px;
+    border-radius: $radius-sm;
+    flex: 1;
+    transition: color 0.15s, background 0.15s;
+    span {
+      font-size: 10.5px;
+      font-weight: 600;
+    }
+    &:hover {
+      color: var(--color-accent);
+      background: var(--color-accent-soft);
+    }
+    &--spin svg {
+      animation: spin 0.7s linear infinite;
+    }
+  }
+}
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+// ==========================================================================
+// Location drawer
+// ==========================================================================
+.drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(10, 14, 30, 0.4);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s;
+  z-index: 30;
+  &--open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+.drawer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: min(80vw, 320px);
+  background: var(--color-card);
+  z-index: 31;
+  transform: translateX(-100%);
+  transition: transform 0.28s cubic-bezier(0.32, 0.72, 0, 1);
+  display: flex;
+  flex-direction: column;
+  padding: 20px 16px;
+  box-shadow: var(--shadow-float);
+  &--open {
+    transform: translateX(0);
+  }
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+    h3 {
+      font-size: 18px;
+      font-weight: 800;
+    }
+  }
+  &__close {
+    background: none;
+    border: none;
+    font-size: 16px;
+    color: var(--color-text-muted);
+    width: 32px;
+    height: 32px;
+  }
+  &__current-btn {
+    text-align: left;
+    padding: 12px 14px;
+    background: var(--color-accent-soft);
+    color: var(--color-accent);
+    border: none;
+    border-radius: $radius-sm;
+    font-weight: 700;
+    font-size: 14px;
+    margin-bottom: 12px;
+  }
+  &__list {
+    list-style: none;
+    flex: 1;
+    overflow-y: auto;
+  }
+  &__empty {
+    color: var(--color-text-muted);
+    font-size: 13px;
+    padding: 12px 2px;
+    line-height: 1.6;
+  }
+  &__item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-radius: $radius-sm;
+    margin-bottom: 4px;
+    &--active {
+      background: var(--color-accent-soft);
+    }
+  }
+  &__item-btn {
+    flex: 1;
+    text-align: left;
+    background: none;
+    border: none;
+    padding: 12px 14px;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--color-text);
+  }
+  &__remove-btn {
+    background: none;
+    border: none;
+    color: var(--color-text-muted);
+    font-size: 12px;
+    padding: 8px 12px;
+  }
+  &__theme-btn {
+    margin-top: 12px;
+    padding: 12px 14px;
+    background: var(--color-card-soft);
+    border: 1px solid var(--color-border);
+    border-radius: $radius-sm;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--color-text);
+    text-align: left;
+  }
+}
+// ==========================================================================
+// Search modal
+// ==========================================================================
+.search-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(10, 14, 30, 0.4);
+  z-index: 40;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 18vh;
+}
+.search-modal {
+  width: min(88vw, 360px);
+  background: var(--color-card);
+  border-radius: $radius-lg;
+  padding: 20px;
+  box-shadow: var(--shadow-float);
+  &__title {
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 12px;
+    color: var(--color-text);
+  }
+}
+// ==========================================================================
+// Search box (재사용: 모달 안에서 사용)
+// ==========================================================================
+.search-bx {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--color-border);
+  padding: 14px 18px;
+  color: var(--color-text);
+  border-radius: $radius-pill;
+  background-color: var(--color-card-soft);
+  box-sizing: border-box;
+  input {
+    width: calc(100% - 30px);
+    background: none;
+    border: none;
+    outline: none;
+    font-size: 14px;
+    font-family: "NanumSquareNeo";
+    color: var(--color-text);
+    &::placeholder {
+      color: var(--color-text-muted);
+    }
+  }
+  button {
+    background: none;
+    border: none;
+    img {
+      width: 18px;
+      display: block;
+    }
+  }
+}
+// ==========================================================================
+// Weather body
+// ==========================================================================
+#weather {
+  padding: 16px;
+}
+.status-text {
+  text-align: center;
+  color: var(--color-text-muted);
+  font-size: 14px;
+  padding: 60px 20px;
+  line-height: 1.7;
+}
+.today-wrap {
+  background-color: var(--color-card);
+  padding: 24px 20px;
+  border-radius: $radius-lg;
+  box-shadow: var(--shadow-card);
+  .current-weather {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+    h2 {
+      font-size: 16px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      color: var(--color-text-muted);
+    }
+    .current-date {
+      font-size: 12px;
+      color: var(--color-text-muted);
+      margin-top: 2px;
+    }
+    .temp-wrap {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 6px;
+      svg {
+        transform: translateY(5px);
+      }
+      .temp {
+        font-size: 30px;
+        font-weight: 800;
+        color: var(--color-text);
+      }
+    }
+    .right li {
+      margin-bottom: 8px;
+      color: var(--color-text-muted);
+      font-size: 13px;
+      text-align: end;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 4px;
+      &:last-child {
+        margin-bottom: 0;
+      }
+      &.desc {
+        font-size: 15px;
+        font-weight: 700;
+        color: var(--color-text);
+      }
+      img {
+        width: 14px;
+        opacity: 0.6;
+      }
+    }
+  }
+  .current-weather__stats {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    padding: 12px 8px;
+    margin-bottom: 20px;
+    border-top: 1px solid var(--color-border);
+    border-bottom: 1px solid var(--color-border);
+  }
+  .current-weather__stat {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12.5px;
+    color: var(--color-text-muted);
+    white-space: nowrap;
+  }
+  .current-weather__stat-divider {
+    width: 1px;
+    height: 14px;
+    background: var(--color-border);
+  }
+  .today-comment {
+    background: var(--color-comment-bg);
+    text-align: center;
+    padding: 20px;
+    border-radius: $radius-md;
+    p {
+      font-size: 13.5px;
+      color: var(--color-text);
+      word-break: keep-all;
+      &:first-child {
+        font-weight: 700;
+        margin-bottom: 4px;
+      }
+    }
+  }
+  .sun-times {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    margin-top: 14px;
+    padding: 14px;
+    background: var(--color-card-soft);
+    border-radius: $radius-md;
+    &__item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    &__label {
+      font-size: 11px;
+      color: var(--color-text-muted);
+    }
+    &__time {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--color-text);
+    }
+    &__divider {
+      width: 1px;
+      height: 28px;
+      background: var(--color-border);
+    }
+  }
+  .temp-trend {
+    margin-top: 18px;
+  }
+  .hourly-wrap {
+    display: flex;
+    align-items: stretch;
+    gap: 10px;
+    overflow-x: auto;
+    margin-top: 8px;
+    padding-bottom: 4px;
+    &::-webkit-scrollbar {
+      display: none;
+    }
+    .hour-card {
+      min-width: 94px;
+      text-align: center;
+      background: var(--color-card-soft);
+      border-radius: $radius-sm;
+      padding: 12px 8px;
+      &__precip {
+        color: #4a90d9 !important;
+        font-weight: 700 !important;
+      }
+      p {
+        font-size: 11.5px;
+        color: var(--color-text-muted);
+        margin-bottom: 4px;
+      }
+      ul li {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 2px;
+        font-size: 11px;
+        color: var(--color-text-muted);
+        margin-top: 2px;
+        &:first-child {
+          font-size: 14px;
+          font-weight: 700;
+          color: var(--color-text);
+        }
+        img {
+          width: 11px;
+          opacity: 0.6;
+        }
+      }
+    }
+  }
+  .btn-more {
+    display: block;
+    margin: 14px auto 0;
+    padding: 8px 22px;
+    background: var(--color-card-soft);
+    border: 1px solid var(--color-border);
+    border-radius: $radius-pill;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--color-text-muted);
+  }
+}
+.dust-wrap {
+  background-color: var(--color-card);
+  padding: 22px 20px;
+  border-radius: $radius-lg;
+  margin-top: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  box-shadow: var(--shadow-card);
+  .dust-card {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    h5 {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--color-text-muted);
+      margin-bottom: 6px;
+    }
+    p:last-child {
+      font-weight: 800;
+      font-size: 15px;
+      color: var(--color-text);
+    }
+    &.good .bar::after {
+      height: 80%;
+    }
+    &.normal .bar::after {
+      height: 50%;
+    }
+    &.bad .bar::after {
+      height: 20%;
+    }
+    &:first-child .bar {
+      background-color: var(--color-dust-good-bg);
+      &::after {
+        background-color: var(--color-dust-good);
+      }
+    }
+    &:last-child .bar {
+      background-color: var(--color-dust-warn-bg);
+      &::after {
+        background-color: var(--color-dust-warn);
+      }
+    }
+  }
+  .bar {
+    width: 10px;
+    height: 64px;
+    background-color: var(--color-track);
+    border-radius: $radius-pill;
+    position: relative;
+    overflow: hidden;
+    &::after {
+      content: "";
+      width: 100%;
+      height: 50%;
+      bottom: 0;
+      position: absolute;
+      border-radius: $radius-pill;
+    }
+  }
+}
+.forecast-wrap {
+  background-color: var(--color-card);
+  border-radius: $radius-lg;
+  margin-top: 14px;
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+  .forecast-card {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    align-items: center;
+    gap: 12px;
+    transition: background 0.15s;
+    padding: 20px;
+    box-sizing: border-box;
+    cursor: pointer;
+    border-top: 1px solid var(--color-border);
+
+    &:first-child {
+      border-top: none;
+    }
+
+    &:hover,
+    &.active {
+      background-color: var(--color-accent-soft);
+      border-top-color: transparent;
+    }
+
+    // 호버/active된 카드 바로 아래 카드의 위쪽 경계선도 같이 지워서
+    // 하이라이트 배경 위에 선이 겹쳐 보이는 문제 방지
+    &:hover + .forecast-card,
+    &.active + .forecast-card {
+      border-top-color: transparent;
+    }
+
+    .date-wrap {
+      .day {
+        font-size: 14.5px;
+        font-weight: 700;
+        color: var(--color-text);
+        line-height: 1.3;
+      }
+      .date {
+        color: var(--color-text-muted);
+        font-size: 11.5px;
+        margin-top: 3px;
+      }
+    }
+
+    &__meta {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    &__meta-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      color: var(--color-text-muted);
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+    }
+
+    &__icons {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    &__temp {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      justify-self: end;
+
+      .max {
+        font-weight: 700;
+        font-size: 14.5px;
+        color: var(--color-text);
+      }
+
+      .min {
+        font-weight: 500;
+        font-size: 13px;
+        color: var(--color-text-muted);
+      }
+
+      &-divider {
+        width: 1px;
+        height: 11px;
+        background: var(--color-border);
+      }
+    }
+  }
+}
+@media screen and (max-width: $breakpoint-mobile) {
+  .today-wrap .current-weather {
+    flex-direction: column;
+    align-items: start;
+    
+    .right {
+      margin-top: 14px;
+      width: 100%;
+      li {
+        justify-content: space-between;
+      }
+    }
+  }
+  .current-weather__stats {
+    gap: 5px !important;
+  }
+}
